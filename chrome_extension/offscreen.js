@@ -14,38 +14,12 @@ console.error = function(...args) {
     originalError.apply(console, args);
 };
 
-// Global Fetch Interceptor to capture internal ONNX Runtime URL requests
-const originalFetch = window.fetch;
-window.fetch = function(input, init) {
-    const url = typeof input === 'string' ? input : (input instanceof Request ? input.url : input);
-    console.log("[FETCH REQUEST] Target URL:", url);
-    return originalFetch.apply(this, arguments);
-};
-
 let session = null;
 
 // Caches the local WASM model session in the offscreen page context
 async function getSession() {
     if (!session) {
         console.log("getSession: Starting model initialization...");
-        // Diagnostic test: Fetch and compile WASM manually to find the exact failure reason
-        try {
-            console.log("getSession: Running manual WASM compilation check...");
-            const diagUrl = chrome.runtime.getURL('ort-wasm.wasm');
-            const resp = await fetch(diagUrl);
-            if (!resp.ok) {
-                throw new Error(`Local fetch failed with HTTP status ${resp.status}`);
-            }
-            const bytes = await resp.arrayBuffer();
-            if (bytes.byteLength === 0) {
-                throw new Error(`Local file is empty (0 bytes)`);
-            }
-            await WebAssembly.compile(bytes);
-            console.log("getSession: Manual WASM compilation succeeded!");
-        } catch (diagErr) {
-            console.error("getSession: Manual WASM compilation failed:", diagErr);
-            throw new Error(`WASM Diagnostics failed: ${diagErr.message} (Target: ${chrome.runtime.getURL('ort-wasm.wasm')})`);
-        }
 
         // Enable debugging for verbose console logging
         ort.env.debug = true;
