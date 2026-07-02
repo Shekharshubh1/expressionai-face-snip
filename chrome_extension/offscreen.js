@@ -29,12 +29,16 @@ async function getSession() {
         ort.env.wasm.numThreads = 1;
         ort.env.wasm.simd = false;
         
-        // Restore standard string path directory mapping (with trailing slash)
-        ort.env.wasm.wasmPaths = chrome.runtime.getURL('/');
+        // Map paths explicitly to only the single required fallback WASM file
+        ort.env.wasm.wasmPaths = {
+            'ort-wasm.wasm': chrome.runtime.getURL('ort-wasm.wasm')
+        };
         
         const modelUrl = chrome.runtime.getURL('model.onnx');
         console.log("getSession: Calling InferenceSession.create on modelUrl:", modelUrl);
-        session = await ort.InferenceSession.create(modelUrl);
+        session = await ort.InferenceSession.create(modelUrl, {
+            executionProviders: ['wasm']
+        });
         console.log("getSession: Model session loaded successfully!");
     }
     return session;

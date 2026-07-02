@@ -29,13 +29,6 @@
       "resources": [
         "ort.min.js",
         "ort-wasm.wasm",
-        "ort-wasm-simd.wasm",
-        "ort-wasm-threaded.wasm",
-        "ort-wasm-simd-threaded.wasm",
-        "ort-wasm-simd-threaded.jsep.wasm",
-        "ort-wasm-simd.jsep.wasm",
-        "ort-wasm-simd-threaded.jsep.mjs",
-        "ort-wasm-simd.jsep.mjs",
         "model.onnx",
         "icon-16.png",
         "icon-48.png",
