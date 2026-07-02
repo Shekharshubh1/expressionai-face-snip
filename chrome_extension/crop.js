@@ -17,15 +17,15 @@
         'Neutral': '😐'
     };
 
-    // Color mapping for emotions
+    // Color mapping for emotions (modern HSL-tailored tones)
     const EMOTION_COLORS = {
-        'Angry': '#ff3366',
-        'Disgust': '#a020f0',
-        'Fear': '#ff9900',
-        'Happy': '#33cc33',
-        'Sad': '#3399ff',
-        'Surprise': '#ffff00',
-        'Neutral': '#999999'
+        'Angry': '#f43f5e',      // Electric Rose
+        'Disgust': '#84cc16',    // Lime Spark
+        'Fear': '#eab308',       // Amber Gold
+        'Happy': '#10b981',      // Emerald Mint
+        'Sad': '#3b82f6',        // Royal Blue
+        'Surprise': '#f97316',   // Mandarin Orange
+        'Neutral': '#64748b'     // Slate Lavender
     };
 
     // 1. Create selection overlay canvas
@@ -68,7 +68,7 @@
         ctx.clearRect(x, y, w, h);
 
         // Draw neon border around cutout
-        ctx.strokeStyle = '#00f2fe';
+        ctx.strokeStyle = '#a855f7';
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 4]);
         ctx.strokeRect(x, y, w, h);
