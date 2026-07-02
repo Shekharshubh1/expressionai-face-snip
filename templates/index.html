@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpressionAI - Facial Emotion Recognition</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Custom JS Controller -->
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-brain-circuit brain-icon"></i>
+                <h1>Expression<span>AI</span></h1>
+            </div>
+            <p class="subtitle">Deploying InceptionResnetV1 trained on FER2013 facial expression dataset</p>
+        </header>
+
+        <main class="app-content">
+            <!-- Left Side: Interactive Input -->
+            <section class="input-card glass-panel">
+                <div class="card-tabs">
+                    <button class="tab-btn active" id="tab-upload">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Upload Photo
+                    </button>
+                    <button class="tab-btn" id="tab-webcam">
+                        <i class="fa-solid fa-video"></i> Use Webcam
+                    </button>
+                </div>
+
+                <div class="tab-content active" id="content-upload">
+                    <div class="drag-drop-zone" id="drop-zone">
+                        <input type="file" id="file-input" accept="image/*" class="file-input-hidden">
+                        <div class="upload-icon-wrapper">
+                            <i class="fa-solid fa-images upload-icon"></i>
+                        </div>
+                        <h3>Drag & drop your photo here</h3>
+                        <p class="text-muted">Supports JPG, PNG or WEBP (Max 5MB)</p>
+                        <button class="select-btn btn-primary" id="browse-btn">Browse files</button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="content-webcam">
+                    <div class="webcam-container">
+                        <video id="webcam-stream" autoplay playsinline muted></video>
+                        <canvas id="webcam-canvas" style="display:none;"></canvas>
+                        <div class="webcam-placeholder" id="webcam-placeholder">
+                            <i class="fa-solid fa-camera-retro"></i>
+                            <p>Camera not active</p>
+                            <button class="btn-primary" id="start-webcam-btn">Activate Camera</button>
+                        </div>
+                        <div class="webcam-controls" id="webcam-controls" style="display:none;">
+                            <button class="btn-capture" id="capture-btn">
+                                <span class="shutter-circle"></span>
+                            </button>
+                            <button class="btn-secondary" id="stop-webcam-btn">
+                                <i class="fa-solid fa-power-off"></i> Turn Off
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-area" id="preview-area">
+                    <div class="preview-header">
+                        <h4>Source Image</h4>
+                        <button class="reset-btn" id="reset-btn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                    </div>
+                    <div class="preview-img-container">
+                        <img id="source-preview" src="" alt="Source Preview">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Analysis Results -->
+            <section class="results-card glass-panel">
+                <div class="results-header">
+                    <h2><i class="fa-solid fa-chart-simple"></i> AI Expression Analysis</h2>
+                </div>
+
+                <!-- Default state when no image is uploaded -->
+                <div class="results-placeholder" id="results-placeholder">
+                    <div class="pulse-loader-wrapper">
+                        <i class="fa-solid fa-face-smile placeholder-icon"></i>
+                    </div>
+                    <h3>Awaiting Input</h3>
+                    <p>Upload a facial image or snap a photo using the webcam to detect expressions and analyze emotion metrics.</p>
+                </div>
+
+                <!-- Analysis state with spinner -->
+                <div class="results-loading" id="results-loading" style="display:none;">
+                    <div class="spinner"></div>
+                    <h3>Processing Face</h3>
+                    <p>Detecting facial features and converting inputs to grayscale format for the neural network...</p>
+                </div>
+
+                <!-- Success prediction results state -->
+                <div class="results-data" id="results-data" style="display:none;">
+                    
+                    <!-- Preprocessing Pipeline Details -->
+                    <div class="pipeline-section">
+                        <h4>FER2013 Pipeline Step (Grayscale Input)</h4>
+                        <div class="pipeline-box">
+                            <div class="pipeline-arrow-container">
+                                <div class="pipeline-step">
+                                    <div class="crop-preview-wrapper">
+                                        <img id="grayscale-crop-img" src="" alt="Grayscale face crop">
+                                    </div>
+                                    <span class="step-label">Grayscale Face Crop (160x160)</span>
+                                </div>
+                            </div>
+                            <div class="pipeline-details">
+                                <span class="badge" id="detection-badge">Face Detected</span>
+                                <p class="pipeline-info">
+                                    As trained on <strong>FER2013</strong>, the face is cropped, converted to <strong>single-channel grayscale</strong> to isolate expression lines from skin tones, standardized, and resized to match the network architecture.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dominant Emotion Panel -->
+                    <div class="dominant-panel">
+                        <div class="emotion-emoji" id="dominant-emoji">😐</div>
+                        <div class="emotion-text-group">
+                            <span class="dominant-label">Primary Expression</span>
+                            <h3 class="dominant-name" id="dominant-name">Neutral</h3>
+                            <span class="dominant-confidence" id="dominant-confidence">Confidence: 0.0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Emotion Probability List -->
+                    <div class="emotions-bars-container">
+                        <h4>Expression Probabilities</h4>
+                        <div class="emotions-list" id="emotions-list">
+                            <!-- Dynamically populated via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>ExpressionAI Project | Model: <code>InceptionResnetV1</code> (VGGFace2 finetuned on FER2013) | Standardized 160x160 Grayscale Inference Pipeline</p>
+        </footer>
+    </div>
+</body>
+</html>

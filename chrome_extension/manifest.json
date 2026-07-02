@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "ExpressionAI Face Snip",
+  "version": "1.0",
+  "description": "Snip and analyze facial expressions on any webpage offline using WASM.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Analyze Face Expression",
+    "default_icon": "icon.png"
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "ort.min.js",
+        "ort-wasm.wasm",
+        "ort-wasm-simd.wasm",
+        "ort-wasm-threaded.wasm",
+        "ort-wasm-simd-threaded.wasm",
+        "ort-wasm-simd-threaded.jsep.mjs",
+        "ort-wasm-simd.jsep.mjs",
+        "model.onnx"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

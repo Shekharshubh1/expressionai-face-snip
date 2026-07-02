@@ -1,0 +1,9 @@
+torch
+torchvision
+facenet-pytorch
+opencv-python
+Flask
+Pillow
+numpy
+onnx
+onnxruntime
