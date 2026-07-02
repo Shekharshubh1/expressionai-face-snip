@@ -19,13 +19,13 @@
 
     // Color mapping for emotions (modern HSL-tailored tones)
     const EMOTION_COLORS = {
-        'Angry': '#f43f5e',      // Electric Rose
+        'Angry': '#fb7185',      // Coral Rose
         'Disgust': '#84cc16',    // Lime Spark
-        'Fear': '#eab308',       // Amber Gold
-        'Happy': '#10b981',      // Emerald Mint
-        'Sad': '#3b82f6',        // Royal Blue
-        'Surprise': '#f97316',   // Mandarin Orange
-        'Neutral': '#64748b'     // Slate Lavender
+        'Fear': '#f59e0b',       // Amber Gold
+        'Happy': '#14b8a6',      // Teal Mint
+        'Sad': '#60a5fa',        // Sky Blue
+        'Surprise': '#f97316',   // Tangerine
+        'Neutral': '#94a3b8'     // Slate Cloud
     };
 
     // 1. Create selection overlay canvas
@@ -68,7 +68,7 @@
         ctx.clearRect(x, y, w, h);
 
         // Draw neon border around cutout
-        ctx.strokeStyle = '#a855f7';
+        ctx.strokeStyle = '#22d3ee';
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 4]);
         ctx.strokeRect(x, y, w, h);
@@ -161,8 +161,8 @@
         const body = modal.querySelector('#eai-content');
         body.innerHTML = `
             <div class="eai-loader-container">
-                <span style="font-size: 2.2rem; color: #ff007f;">⚠️</span>
-                <p class="eai-loader-text" style="color: #ff007f; font-weight: bold;">Error</p>
+                <span style="font-size: 2.2rem; color: #f59e0b;">⚠️</span>
+                <p class="eai-loader-text" style="color: #f59e0b; font-weight: bold;">Error</p>
                 <p class="eai-loader-text" style="font-size: 0.85rem;">${message}</p>
             </div>
         `;
